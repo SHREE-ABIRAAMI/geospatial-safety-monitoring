@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Step 4: Confirm Message</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f2f2f2;
+    }
+    .box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    pre {
+      background: #e7f9e7;
+      padding: 15px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin-top: 5px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Step 4: Confirm Your Message</h2>
+    <p><strong>Phone Number:</strong> <span id="phoneDisplay"></span></p>
+    <p><strong>Message Body:</strong></p>
+    <pre id="messageDisplay"></pre>
+
+    <button onclick="startTracking()">Start Tracking & Send Alert When Near</button>
+  </div>
+
+  <script>
+    // Load saved data from localStorage
+    const phone = localStorage.getItem('phone') || '';
+    const message = localStorage.getItem('message') || '';
+    const destinationLocation = JSON.parse(localStorage.getItem('destinationLocation'));
+
+    document.getElementById('phoneDisplay').textContent = phone || 'No phone number found';
+    document.getElementById('messageDisplay').textContent = message || 'No message found';
+
+    let sent = false;
+
+    function startTracking() {
+      if (!destinationLocation) {
+        alert("No destination set. Please set destination before starting tracking.");
+        return;
+      }
+
+      alert("Tracking started. You will get an alert when you are near the destination.");
+
+      navigator.geolocation.watchPosition(position => {
+        const curr = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        };
+
+        const from = new google.maps.LatLng(curr.lat, curr.lng);
+        const to = new google.maps.LatLng(destinationLocation.lat, destinationLocation.lng);
+        const dist = google.maps.geometry.spherical.computeDistanceBetween(from, to);
+
+        if (dist <= 100 && !sent) {
+          sendMessage(phone, message);
+          sent = true;
+          alert("Message sent successfully!");
+        }
+      }, error => {
+        alert("Error getting location: " + error.message);
+      });
+    }
+
+    function sendMessage(phone, message) {
+      fetch("http://localhost:3000/send-sms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ numbers: [phone], message })
+      }).then(res => res.json())
+        .then(data => {
+          if (!data.success) {
+            alert("Failed to send message: " + data.error);
+          }
+          console.log(data);
+        }).catch(err => {
+          alert("Failed to send message.");
+        });
+    }
+  </script>
+
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBiDL4sdmaPAxBLSvw5TMxAuJYDq4u1I18&libraries=geometry"></script>
+</body>
+</html>

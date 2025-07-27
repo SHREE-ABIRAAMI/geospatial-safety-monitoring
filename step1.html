@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Step 1: Current Location</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f2f2f2;
+    }
+    .box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Step 1: Enable GPS</h2>
+    <p id="status">Requesting your location...</p>
+    <button onclick="goNext()" disabled id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    let currentLocation;
+
+    function goNext() {
+      localStorage.setItem('currentLocation', JSON.stringify(currentLocation));
+      window.location.href = "step2.html";
+    }
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(position => {
+        currentLocation = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        };
+        document.getElementById("status").textContent =
+          `Your current location is (${currentLocation.lat.toFixed(5)}, ${currentLocation.lng.toFixed(5)})`;
+        document.getElementById("nextBtn").disabled = false;
+      }, () => {
+        document.getElementById("status").textContent = "Location access denied. Please enable GPS.";
+      });
+    } else {
+      document.getElementById("status").textContent = "Geolocation not supported.";
+    }
+  </script>
+</body>
+</html>

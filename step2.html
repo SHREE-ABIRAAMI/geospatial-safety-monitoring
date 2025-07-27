@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Step 2: Pin Destination</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f2f2f2;
+    }
+    .box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    #map {
+      width: 100%;
+      height: 400px;
+      margin-top: 10px;
+      border-radius: 10px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Step 2: Pin Destination Location</h2>
+    <p id="destStatus">Click on the map to pin your destination.</p>
+    <p id="distanceInfo">Distance: ---</p>
+    <div id="map"></div>
+    <button onclick="goNext()" disabled id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    let map, destMarker;
+    let currentLocation = JSON.parse(localStorage.getItem('currentLocation'));
+    let destinationLocation;
+
+    function goNext() {
+      localStorage.setItem('destinationLocation', JSON.stringify(destinationLocation));
+      window.location.href = "step3.html";
+    }
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: currentLocation,
+        zoom: 16
+      });
+
+      new google.maps.Marker({
+        position: currentLocation,
+        map: map,
+        label: "You"
+      });
+
+      map.addListener("click", function(event) {
+        destinationLocation = {
+          lat: event.latLng.lat(),
+          lng: event.latLng.lng()
+        };
+
+        if (destMarker) destMarker.setMap(null);
+        destMarker = new google.maps.Marker({
+          position: destinationLocation,
+          map: map,
+          label: "D"
+        });
+
+        document.getElementById("destStatus").textContent =
+          `Your destination location is (${destinationLocation.lat.toFixed(5)}, ${destinationLocation.lng.toFixed(5)})`;
+
+        const curr = new google.maps.LatLng(currentLocation.lat, currentLocation.lng);
+        const dest = new google.maps.LatLng(destinationLocation.lat, destinationLocation.lng);
+        const dist = google.maps.geometry.spherical.computeDistanceBetween(curr, dest);
+
+        document.getElementById("distanceInfo").textContent =
+          `The distance between both the location is ${Math.round(dist)} meters.`;
+
+        document.getElementById("nextBtn").disabled = false;
+      });
+    }
+  </script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBiDL4sdmaPAxBLSvw5TMxAuJYDq4u1I18&libraries=geometry&callback=initMap" async defer></script>
+</body>
+</html>
